@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>링크·QR 실기기 시험 v1.0</title>
+<title>링크·QR 실기기 시험 v1.1</title>
 <style>
 :root{--ink:#1d2733;--sub:#5b6775;--line:#d9dee5;--bg:#f6f7f9;--ok:#1e7a46;--bad:#b42318;--acc:#2456a6}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
@@ -24,7 +24,7 @@ canvas{image-rendering:pixelated;max-width:100%}
 textarea{width:100%;min-height:120px;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
 .res{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 </style></head><body><main>
-<h1>링크·QR 실기기 시험 v1.0</h1>
+<h1>링크·QR 실기기 시험 v1.1</h1>
 <div class="sub">카카오톡 인앱 저장 분리 · 링크 잘림 · QR 인식을 실제 휴대폰으로 확인합니다. 아무 정보도 서버로 보내지 않습니다.</div>
 <div id="incoming"></div>
 
@@ -51,6 +51,15 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;border:1px solid va
 <div class="row"><label for="ecc">오류 보정</label><select id="ecc"><option value="L" selected>L(가장 작음)</option><option value="M">M</option></select><button id="fullBtn">크게 보기</button></div>
 <div class="sub" id="qrInfo"></div>
 <div id="qrbox"><canvas id="qr"></canvas></div></section>
+
+<section><h2>시험 A-2. (아이폰) 사파리와 홈 화면 앱이 같이 저장하는가</h2>
+<ol><li>사파리에서 이 페이지를 열고 시험 A의 <b>표시 남기기</b>를 누릅니다.</li>
+<li>공유 버튼 → <b>홈 화면에 추가</b>를 누릅니다.</li>
+<li>홈 화면 아이콘으로 열어 시험 A 목록에 사파리 표시가 보이면 <b>공유됨</b>, 안 보이면 <b>분리됨</b>입니다. (안드로이드는 크롬 → 홈 화면에 추가로 같은 방법)</li></ol></section>
+<section id="secD"><h2>시험 D. 카카오톡에서 바깥 브라우저로 넘기기</h2>
+<div class="sub" id="dInfo"></div>
+<div class="row"><button class="main" id="extBtn">크롬·사파리로 열기</button></div>
+<div class="sub">눌렀을 때 크롬(안드로이드)이나 사파리(아이폰)가 열리고 이 페이지가 보이면 성공입니다. 안 되면 오른쪽 아래(또는 위) ⋮ → 다른 브라우저로 열기를 써 보세요.</div></section>
 
 <section><h2>결과 기록</h2>
 <div id="results"></div>
@@ -2358,7 +2367,8 @@ var qrcode = function() {
 <script>
 const $=id=>document.getElementById(id);
 const ua=navigator.userAgent;
-const app=/KAKAOTALK/i.test(ua)?'카카오톡 인앱':/NAVER/i.test(ua)?'네이버 인앱':/Instagram/i.test(ua)?'인스타그램 인앱':/FBAN|FBAV/i.test(ua)?'페이스북 인앱':/SamsungBrowser/i.test(ua)?'삼성 인터넷':/CriOS|Chrome/i.test(ua)?'크롬':/Safari/i.test(ua)?'사파리':'기타 브라우저';
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const app=standalone?'홈 화면 앱':/KAKAOTALK/i.test(ua)?'카카오톡 인앱':/NAVER/i.test(ua)?'네이버 인앱':/Instagram/i.test(ua)?'인스타그램 인앱':/FBAN|FBAV/i.test(ua)?'페이스북 인앱':/SamsungBrowser/i.test(ua)?'삼성 인터넷':/CriOS|Chrome/i.test(ua)?'크롬':/Safari/i.test(ua)?'사파리':'기타 브라우저';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -2402,7 +2412,7 @@ $('ecc').onchange=drawQR;
 $('fullBtn').onclick=()=>{const b=$('qrbox');b.classList.toggle('full');$('fullBtn').textContent=b.classList.contains('full')?'작게 보기':'크게 보기';drawQR()};
 $('qrbox').onclick=()=>{if($('qrbox').classList.contains('full'))$('fullBtn').click()};
 // 결과
-const items=[['A','카카오톡 → 다른 브라우저: 저장 공유'],['B300','링크 300자(실제 문제 크기) 도착'],['B500','링크 500자 도착'],['B1000','링크 1,000자 도착'],['B1500','링크 1,500자 도착'],['B2000','링크 2,000자 도착'],['C_screen','1,500자 QR 화면 찍기'],['C_print','1,500자 QR 인쇄 찍기'],['C_short','300자 QR 화면 찍기']];
+const items=[['A','카카오톡 → 다른 브라우저: 저장 공유'],['A2','사파리(또는 크롬) → 홈 화면 앱: 저장 공유'],['D','카카오톡 → 바깥 브라우저 열기 버튼'],['B300','링크 300자(실제 문제 크기) 도착'],['B500','링크 500자 도착'],['B1000','링크 1,000자 도착'],['B1500','링크 1,500자 도착'],['B2000','링크 2,000자 도착'],['C_screen','1,500자 QR 화면 찍기'],['C_print','1,500자 QR 인쇄 찍기'],['C_short','300자 QR 화면 찍기']];
 const opts=['미시험','성공','실패'];
 function results(){const r=store.get('ttk_results',{});$('results').innerHTML=items.map(([k,l])=>`<div class="res"><span>${l}</span><select data-k="${k}" aria-label="${l}">${opts.map(o=>`<option${r[k]===o?' selected':''}>${o}</option>`).join('')}</select></div>`).join('');
  document.querySelectorAll('#results select').forEach(s=>s.onchange=()=>{const r=store.get('ttk_results',{});r[s.dataset.k]=s.value;store.set('ttk_results',r)})}
@@ -2411,5 +2421,9 @@ $('reportBtn').onclick=async()=>{const r=store.get('ttk_results',{});const lc=st
  const txt=['[링크·QR 실기기 시험 결과]',`기기: ${app} / ${screen.width}×${screen.height}`,...items.map(([k,l])=>`- ${l}: ${r[k]||'미시험'}`),
  '자동 기록된 링크 도착:',...(lc.length?lc.map(x=>`  ${x.t} ${x.app} ${x.n}자 → ${x.got}자 ${x.ok?'온전':'잘림'}`):['  없음']),'UA: '+ua].join('\n');
  $('report').value=txt;try{await navigator.clipboard.writeText(txt);$('reportBtn').textContent='복사했어요'}catch(e){$('report').select()}};
+
+const isKakao=/KAKAOTALK/i.test(ua);
+$('dInfo').textContent=isKakao?'지금 카카오톡 안에서 보고 있습니다. 아래 버튼을 눌러 보세요.':'이 시험은 카카오톡 안에서 열었을 때만 의미가 있습니다. 카카오톡으로 이 주소를 보내 열어 주세요.';
+$('extBtn').onclick=()=>{const u=location.origin+location.pathname;location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u)};
 refresh();
 </script></body></html>
